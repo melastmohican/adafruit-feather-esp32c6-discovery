@@ -44,6 +44,7 @@ tinybmp = "0.6.0"
 libm = "0.2.11"
 sgp30 = "0.3.2"
 # modulino = "0.1.0"
-modulino = { version = "0.3.0", features = ["defmt"] }
+modulino = { version = "0.4.0", features = ["defmt"] }
+# modulino = { path = "../modulino-rs", features = ["defmt"] }
 sths34pf80 = "0.1.1"
 pmsx003 = "1.0.0"
