@@ -559,28 +559,27 @@ fn main() -> ! {
                     Text::new(label, Point::new(5, y), label_style)
                         .draw(display)
                         .unwrap();
-                    let unit: &str;
-                    if val >= 1_000_000.0 {
+                    let unit: &str = if val >= 1_000_000.0 {
                         let m = val / 1_000_000.0;
                         let _ = core::fmt::write(
                             &mut format_wrapper::FormatWrapper(&mut buf),
                             format_args!("{}.{}", m as u32, ((m % 1.0) * 10.0) as u32),
                         );
-                        unit = "M-O";
+                        "M-O"
                     } else if val >= 1_000.0 {
                         let k = val / 1_000.0;
                         let _ = core::fmt::write(
                             &mut format_wrapper::FormatWrapper(&mut buf),
                             format_args!("{}.{}", k as u32, ((k % 1.0) * 10.0) as u32),
                         );
-                        unit = "K-O";
+                        "K-O"
                     } else {
                         let _ = core::fmt::write(
                             &mut format_wrapper::FormatWrapper(&mut buf),
                             format_args!("{}", val as u32),
                         );
-                        unit = "Ohms";
-                    }
+                        "Ohms"
+                    };
                     let val_str = core::str::from_utf8(&buf).unwrap().trim_matches('\0');
                     Text::new(val_str, Point::new(45, y), data_style)
                         .draw(display)
