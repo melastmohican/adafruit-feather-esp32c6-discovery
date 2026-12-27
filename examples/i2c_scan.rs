@@ -17,7 +17,7 @@
 //! ```text
 //! [INFO ] Enabling I2C / NeoPixel Power (GPIO 20) (i2c_scan adafruit-feather-esp32c6-discovery/examples/i2c_scan.rs:36)
 //! [INFO ] Initializing I2C bus scanner... (i2c_scan adafruit-feather-esp32c6-discovery/examples/i2c_scan.rs:46)
-//! [INFO ] Scanning I2C bus (addresses 0x00 to 0x7F)... (i2c_scan adafruit-feather-esp32c6-discovery/examples/i2c_scan.rs:58)
+//! [INFO ] Scanning I2C bus (addresses 0x08 to 0x77)... (i2c_scan adafruit-feather-esp32c6-discovery/examples/i2c_scan.rs:58)
 //! [INFO ] ------------------------------------------- (i2c_scan adafruit-feather-esp32c6-discovery/examples/i2c_scan.rs:59)
 //! [INFO ] Device found at address 0x36 (i2c_scan adafruit-feather-esp32c6-discovery/examples/i2c_scan.rs:74)
 //! [INFO ] Device found at address 0x3C (i2c_scan adafruit-feather-esp32c6-discovery/examples/i2c_scan.rs:74)
@@ -68,22 +68,16 @@ fn main() -> ! {
         .with_sda(sda)
         .with_scl(scl);
 
-    info!("Scanning I2C bus (addresses 0x00 to 0x7F)...");
+    info!("Scanning I2C bus (addresses 0x08 to 0x77)...");
     info!("-------------------------------------------");
 
     let mut devices_found = 0;
 
-    // Scan all possible 7-bit I2C addresses (0x00 to 0x7F)
-    for address in 0x00..=0x7F {
-        // Try a zero-length write first
-        let write_ok = i2c.write(address, &[]).is_ok();
-
-        // If write fails, try a 1-byte read. Some devices (or I2C peripherals)
-        // don't ACK zero-length writes properly.
-        let mut buf = [0u8; 1];
-        let read_ok = i2c.read(address, &mut buf).is_ok();
-
-        if write_ok || read_ok {
+    // Scan valid 7-bit I2C addresses (0x08 to 0x77; the rest are reserved).
+    // Only zero-length writes are used: a 1-byte read after a NACK can hang
+    // the ESP32-C6 I2C peripheral.
+    for address in 0x08..=0x77 {
+        if i2c.write(address, &[]).is_ok() {
             info!("Device found at address 0x{:02X}", address);
             devices_found += 1;
         }
